@@ -285,7 +285,16 @@ document.addEventListener('click',ev=>{
   render();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nm'&&view==='setup'){const b=document.querySelector('[data-a=setname]');b&&b.click()}});
+let linked=false;
+try{const t=new URLSearchParams(location.search).get('t');
+  if(t&&/^[A-Za-z0-9_-]{20,}$/.test(t)){
+    S.settings.url='https://script.google.com/macros/s/'+t+'/exec';
+    S.pending=[{date:TODAY(),id:'_habits',habit:'',done:0}];
+    Object.keys(S.marks).forEach(k=>Object.keys(S.marks[k]).forEach(id=>{const h=S.habits.find(z=>z.id===id);S.pending.push({date:k,id,habit:h?h.name:'',done:1})}));
+    save();linked=true;history.replaceState(null,'',location.pathname);
+  }}catch(e){}
 render();flush();
+if(linked)toast('Таблица подключена');
 </script>
 </body>
 </html>
