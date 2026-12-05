@@ -225,7 +225,7 @@ function vSettings(){
 function vSetup(){
   if(!S.name||S.setup==='name'){
     return `<div style="padding-top:30px"><h1 style="font-size:40px">Habitsbabits</h1><div class="sub" style="margin:8px 0 24px">Отмечай, что сделано за день, и смотри, сколько раз это получается в неделю и в месяц.</div>
-    <div class="card"><label for="nm" style="margin-top:0">Как тебя называть?</label><input type="text" id="nm" maxlength="30" value="${esc(S.name)}" placeholder="Имя или прозвище">${err?`<div class="err">${err}</div>`:''}
+    <div class="card"><label for="nm" style="margin-top:0">Как тебя называть?</label><input type="text" id="nm" maxlength="30" value="${esc(S.name)}" placeholder="Имя">${err?`<div class="err">${err}</div>`:''}
     <div class="btns"><button class="btn" data-a="setname">Дальше</button></div></div></div>`;
   }
   let h=`<div class="top"><div><h1>Твои сферы</h1><div class="sub">Добавь всё, что хочешь отслеживать</div></div></div>`;
@@ -256,7 +256,7 @@ document.addEventListener('click',ev=>{
     case 'day':{let n=addDays(parse(cur),+v);if(key(n)>TODAY())n=new Date();cur=key(n);break}
     case 'month':{const d=parse(cur);let n=new Date(d.getFullYear(),d.getMonth()+ +v,1);cur=key(n)>TODAY()?TODAY():key(n);break}
     case 'gotoday':cur=TODAY();break;
-    case 'setname':{const x=document.getElementById('nm').value.trim();if(!x){err='Впиши имя или прозвище';break}err='';S.name=x;S.setup=true;save();break}
+    case 'setname':{const x=document.getElementById('nm').value.trim();if(!x){err='Впиши имя';break}err='';S.name=x;S.setup=true;save();break}
     case 'finish':S.setup=false;S.pending.push({date:TODAY(),id:'_habits',habit:'',done:0});save();flush();view='week';cur=TODAY();break;
     case 'add':edit=newHabit();err='';break;
     case 'edit':edit=JSON.parse(JSON.stringify(S.habits.find(x=>x.id===b.dataset.id)));err='';break;
