@@ -257,7 +257,7 @@ document.addEventListener('click',ev=>{
     case 'month':{const d=parse(cur);let n=new Date(d.getFullYear(),d.getMonth()+ +v,1);cur=key(n)>TODAY()?TODAY():key(n);break}
     case 'gotoday':cur=TODAY();break;
     case 'setname':{const x=document.getElementById('nm').value.trim();if(!x){err='Впиши имя или прозвище';break}err='';S.name=x;S.setup=true;save();break}
-    case 'finish':S.setup=false;save();view='week';cur=TODAY();break;
+    case 'finish':S.setup=false;S.pending.push({date:TODAY(),id:'_habits',habit:'',done:0});save();flush();view='week';cur=TODAY();break;
     case 'add':edit=newHabit();err='';break;
     case 'edit':edit=JSON.parse(JSON.stringify(S.habits.find(x=>x.id===b.dataset.id)));err='';break;
     case 'cancel':edit=null;err='';break;
@@ -273,11 +273,11 @@ document.addEventListener('click',ev=>{
       if(edit.goalType==='days'&&!edit.days.length){err='Выбери хотя бы один день';break}
       err='';
       if(edit.id){const i=S.habits.findIndex(x=>x.id===edit.id);S.habits[i]=edit}else{edit.id=uid();S.habits.push(edit)}
-      edit=null;save();toast('Сохранено');break}
-    case 'archive':{const h=S.habits.find(x=>x.id===edit.id);h.archived=!h.archived;edit=null;save();toast(h.archived?'В архиве, история сохранена':'Сфера снова активна');break}
+      edit=null;S.pending.push({date:TODAY(),id:'_habits',habit:'',done:0});save();flush();toast('Сохранено');break}
+    case 'archive':{const h=S.habits.find(x=>x.id===edit.id);h.archived=!h.archived;edit=null;S.pending.push({date:TODAY(),id:'_habits',habit:'',done:0});save();flush();toast(h.archived?'В архиве, история сохранена':'Сфера снова активна');break}
     case 'up':{const act=active(),i=act.findIndex(x=>x.id===b.dataset.id);if(i>0){const A=S.habits.indexOf(act[i]),B=S.habits.indexOf(act[i-1]);[S.habits[A],S.habits[B]]=[S.habits[B],S.habits[A]];save()}break}
     case 'savename':{const x=document.getElementById('nm').value.trim();if(x){S.name=x;save();toast('Сохранено')}break}
-    case 'saveurl':{const x=document.getElementById('url').value.trim();if(x&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(x)){toast('Нужна ссылка вида …/exec');return}S.settings.url=x;save();toast('Сохранено');flush();break}
+    case 'saveurl':{const x=document.getElementById('url').value.trim();if(x&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(x)){toast('Нужна ссылка вида …/exec');return}S.settings.url=x;if(x){S.pending=[{date:TODAY(),id:'_habits',habit:'',done:0}];Object.keys(S.marks).forEach(k=>Object.keys(S.marks[k]).forEach(id=>{const h=S.habits.find(z=>z.id===id);S.pending.push({date:k,id,habit:h?h.name:'',done:1})}))}save();toast('Сохранено');flush();break}
     case 'pause':S.settings.pauseUntil=+v?key(addDays(new Date(),+v)):'';save();S.pending.push({date:TODAY(),id:'_settings',habit:'',done:0});flush();toast(+v?'Пауза включена':'Пауза снята');break;
     case 'copy':{const t=JSON.stringify({name:S.name,habits:S.habits,marks:S.marks,settings:S.settings});(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Скопировано'),()=>{document.getElementById('restore').value=t;toast('Выдели текст ниже и скопируй')});return}
     case 'restore':{try{const o=JSON.parse(document.getElementById('restore').value);if(!o.habits||!o.marks)throw 0;S.name=o.name||S.name;S.habits=o.habits;S.marks=o.marks;S.settings=Object.assign(S.settings,o.settings||{});S.setup=false;save();toast('Данные восстановлены')}catch(e){toast('Не получилось прочитать копию')}break}
